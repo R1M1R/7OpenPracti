@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python: Условия и Циклы</title>
+    <style>
+        /* * =========================================
+         * CORE STYLES & THEME (VS Code Cyber Edition)
+         * =========================================
+         */
+        :root {
+            --bg-color: #1e1e1e;
+            --panel-bg: #252526;
+            --text-main: #d4d4d4;
+            --accent-blue: #007acc;
+            --accent-green: #4ec9b0;
+            --accent-yellow: #dcdcaa;
+            --accent-orange: #ce9178;
+            --accent-red: #f44747;
+            --accent-purple: #c586c0;
+            --keyword: #569cd6;
+            
+            /* Typography Scale (Adaptive) */
+            --font-code: 2.4vmin; 
+            --font-ui: 2.2vmin;
+            --font-header: 6vmin;
+        }
+
+        * { box-sizing: border-box; user-select: none; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-color);
+            /* Tech Grid Background */
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 4vw 4vw;
+            color: var(--text-main);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            overflow: hidden;
+            width: 100vw; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* Vignette effect */
+        body::after {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, transparent 40%, #111 100%);
+            pointer-events: none;
+        }
+
+        /* * =========================================
+         * CODE EDITOR STYLING
+         * =========================================
+         */
+        .code-window {
+            background: #1e1e1e;
+            border-radius: 8px;
+            border: 1px solid #3c3c3c;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            overflow: hidden;
+            width: 100%;
+            margin-top: 2vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        .code-header {
+            background: #2d2d2d;
+            padding: 1vh 1.5vw;
+            display: flex; align-items: center;
+            border-bottom: 1px solid #3c3c3c;
+        }
+
+        .window-dots { display: flex; gap: 0.8vmin; margin-right: 2vw; }
+        .dot { width: 1.4vmin; height: 1.4vmin; border-radius: 50%; }
+        .dot.red { background: #ff5f56; } .dot.yellow { background: #ffbd2e; } .dot.green { background: #27c93f; }
+
+        .filename { font-family: 'Segoe UI', sans-serif; font-size: 1.8vmin; color: #999; }
+
+        .code-body {
+            padding: 2.5vh 2.5vw;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: var(--font-code);
+            line-height: 1.6;
+            color: #d4d4d4;
+            text-align: left;
+        }
+
+        /* Syntax Highlighting Classes */
+        .line { white-space: pre; display: block; }
+        .tab { display: inline-block; width: 4vmin; }
+        
+        .kwd-flow { color: var(--accent-purple); font-weight: bold; }
+        .kwd-def { color: var(--keyword); }
+        .func { color: var(--accent-yellow); }
+        .str { color: var(--accent-orange); }
+        .num { color: #b5cea8; }
+        .com { color: #6a9955; font-style: italic; }
+        .var { color: #9cdcfe; }
+        .op  { color: #d4d4d4; }
+
+        /* * =========================================
+         * SLIDES & LAYOUT
+         * =========================================
+         */
+        main { width: 100%; height: 100%; position: relative; z-index: 1; }
+        
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease, transform 0.4s ease;
+            padding: 2vh 5vw;
+            transform: scale(0.95);
+        }
+        .slide.active { opacity: 1; pointer-events: auto; transform: scale(1); }
+
+        h1 { font-size: 9vmin; margin: 0 0 2vh 0; color: var(--accent-blue); text-shadow: 0 0 30px rgba(0, 122, 204, 0.3); }
+        h2 { font-size: 5vmin; color: var(--accent-green); margin-bottom: 4vh; text-transform: uppercase; letter-spacing: 3px; border-bottom: 2px solid #333; padding-bottom: 1vh; }
+
+        /* Card 3D Flip - FIXED GLITCH */
+        .cards-container { display: flex; gap: 4vw; width: 90%; justify-content: center; perspective: 1200px; }
+        .card { width: 26vw; height: 38vh; position: relative; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; }
+        .card:hover { transform: translateY(-10px); }
+        .card.flipped { transform: rotateY(180deg); }
+        
+        .card-face {
+            position: absolute; width: 100%; height: 100%; 
+            /* Fix for text mirroring/glitching */
+            backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            background-color: #252526; /* Solid background prevents see-through */
+            
+            border-radius: 16px; border: 1px solid #444;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .card-back { transform: rotateY(180deg); background-color: #2d2d2d; border-color: var(--accent-green); }
+        .card-symbol { font-size: 10vmin; margin-top: 2vh; font-weight: bold; text-shadow: 0 0 20px currentColor; }
+
+        /* Dashboard */
+        .dashboard { display: flex; width: 92vw; height: 75vh; border: 1px solid #444; border-radius: 12px; overflow: hidden; background: #1e1e1e; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+        .dash-sidebar { width: 22%; background: #252526; border-right: 1px solid #333; }
+        .dash-btn {
+            width: 100%; padding: 2.5vh 2vw; background: transparent; border: none;
+            color: #888; text-align: left; font-size: 2.2vmin; cursor: pointer;
+            border-left: 4px solid transparent; transition: 0.2s;
+        }
+        .dash-btn:hover { color: white; background: rgba(255,255,255,0.05); }
+        .dash-btn.active { background: #37373d; color: white; border-left-color: var(--accent-blue); font-weight: bold; }
+        .dash-content { flex: 1; padding: 4vh; position: relative; }
+        .topic { display: none; height: 100%; flex-direction: column; justify-content: center; }
+        .topic.active { display: flex; animation: fadeIn 0.3s; }
+
+        /* Practice & Debug */
+        .practice-container { width: 80%; text-align: center; }
+        .hint-container { margin-top: 3vh; filter: blur(12px); opacity: 0.6; transition: 0.5s; pointer-events: none; }
+        .hint-container.revealed { filter: blur(0); opacity: 1; pointer-events: auto; }
+
+        .debug-line { 
+            padding: 0.5vh 1vw; cursor: pointer; border-radius: 4px; border: 1px solid transparent; 
+            transition: all 0.2s; margin-bottom: 2px;
+        }
+        .debug-line:hover { background: rgba(255,255,255,0.05); }
+        .debug-line.correct { background: rgba(78, 201, 176, 0.15); border-color: var(--accent-green); color: white; }
+        .debug-line.wrong { background: rgba(244, 71, 71, 0.15); border-color: var(--accent-red); animation: shake 0.4s; }
+
+        /* Homework Levels */
+        .hw-container { display: flex; gap: 2vw; width: 90vw; height: 60vh; }
+        .hw-level { 
+            flex: 1; background: #252526; border-radius: 16px; 
+            padding: 3vh 2vw; border-top: 6px solid; 
+            display: flex; flex-direction: column; transition: transform 0.3s; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3); 
+            border: 1px solid #333;
+        }
+        .hw-level:hover { transform: translateY(-15px); border-color: #555; }
+        .hw-lvl-1 { border-top-color: var(--accent-green); } 
+        .hw-lvl-2 { border-top-color: var(--accent-yellow); } 
+        .hw-lvl-3 { border-top-color: var(--accent-red); }
+        .hw-icon { font-size: 6vmin; text-align: center; margin-bottom: 2vh; }
+        .hw-title { text-align: center; font-size: 3vmin; font-weight: bold; margin-bottom: 2vh; color: white; }
+        .hw-desc { font-size: 2.2vmin; color: #ccc; line-height: 1.5; background: rgba(0,0,0,0.2); padding: 1.5vh; border-radius: 8px;}
+
+        /* Reflection */
+        .reflect-grid { display: flex; gap: 3vw; margin-top: 5vh; }
+        .r-btn {
+            width: 22vw; height: 30vh; border-radius: 20px; border: none; font-size: 3vmin; font-weight: bold;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh;
+            cursor: pointer; transition: 0.3s; color: #1e1e1e; opacity: 0.9;
+        }
+        .r-btn:hover { transform: translateY(-10px) scale(1.05); opacity: 1; box-shadow: 0 0 30px currentColor; }
+
+        /* UI Overlay */
+        #global-ui { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
+        .top-bar { position: absolute; top: 3vh; right: 3vw; display: flex; gap: 2vw; pointer-events: auto; }
+        .btn-ui {
+            background: #252526; border: 1px solid #444; color: white;
+            padding: 1.2vh 2.5vw; font-size: 2vmin; border-radius: 8px; cursor: pointer;
+            transition: 0.2s; font-family: inherit; font-weight: 600;
+        }
+        .btn-ui:hover { background: var(--accent-blue); border-color: var(--accent-blue); }
+
+        .nav-bar { position: absolute; bottom: 4vh; left: 50%; transform: translateX(-50%); display: flex; gap: 3vw; pointer-events: auto; z-index: 101; }
+        .nav-btn {
+            background: var(--accent-blue); border: none; color: white;
+            font-size: 3vmin; width: 7vmin; height: 7vmin; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4); transition: transform 0.2s;
+        }
+        .nav-btn:hover { transform: scale(1.15); background: #108de0; }
+
+        .progress-bar { position: absolute; bottom: 0; left: 0; height: 5px; background: linear-gradient(90deg, var(--accent-blue), var(--accent-green)); transition: width 0.5s; z-index: 200; box-shadow: 0 0 10px var(--accent-blue); }
+
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar" id="progress"></div>
+
+    <div id="global-ui">
+        <div class="top-bar">
+            <button class="btn-ui" onclick="document.documentElement.requestFullscreen()">⛶ Fullscreen</button>
+            <button class="btn-ui" id="lesson-timer" onclick="toggleTimer()">40:00</button>
+        </div>
+        <div class="nav-bar">
+            <button class="nav-btn" onclick="nav(-1)">❮</button>
+            <button class="nav-btn" onclick="nav(1)">❯</button>
+        </div>
+    </div>
+
+    <main>
+        <!-- 1. Intro -->
+        <section class="slide active">
+            <h1>PYTHON</h1>
+            <h2>Мастер логики</h2>
+            <div style="width: 50vw; height: 2px; background: linear-gradient(90deg, transparent, var(--accent-blue), transparent); margin-bottom: 3vh;"></div>
+            <p style="font-size: 3vmin; color: #888;">7 Класс • Информатика</p>
+            <button class="btn-ui" style="margin-top: 5vh; font-size: 3vmin; padding: 2vh 5vw; background: var(--accent-blue); border-color: var(--accent-blue);" onclick="nav(1)">НАЧАТЬ УРОК 🚀</button>
+        </section>
+
+        <!-- 2. Warmup Cards -->
+        <section class="slide">
+            <h2>Разминка</h2>
+            <div class="cards-container">
+                <!-- Modulo Card -->
+                <div class="card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">
+                        <span style="font-size: 2.2vmin; color:#999">Оператор</span>
+                        <span class="card-symbol" style="color: var(--accent-orange)">%</span>
+                    </div>
+                    <div class="card-face card-back">
+                        <div style="font-size: 3vmin; font-weight: bold; color: var(--accent-green); margin-bottom: 2vh;">ОСТАТОК ОТ<br>ДЕЛЕНИЯ</div>
+                        <div class="code-window" style="margin:0; width: 90%;">
+                            <div class="code-body" style="font-size: 2vmin; padding: 1.5vh;">
+                                <div class="line"><span class="com"># 5 делим на 2</span></div>
+                                <div class="line"><span class="num">5</span> <span class="op">%</span> <span class="num">2</span> <span class="com"># = 1 (остаток)</span></div>
+                                <div class="line"><span class="num">10</span> <span class="op">%</span> <span class="num">2</span> <span class="com"># = 0</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Equality Card -->
+                <div class="card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">
+                        <span style="font-size: 2.2vmin; color:#999">Сравнение</span>
+                        <span class="card-symbol" style="color: var(--accent-blue)">==</span>
+                    </div>
+                    <div class="card-face card-back">
+                        <div style="font-size: 3vmin; font-weight: bold; color: var(--accent-green); margin-bottom: 2vh;">РАВНО ЛИ?</div>
+                        <div class="code-window" style="margin:0; width: 90%;">
+                            <div class="code-body" style="font-size: 2vmin; padding: 1.5vh;">
+                                <div class="line"><span class="var">x</span> <span class="op">=</span> <span class="num">5</span></div>
+                                <div class="line"><span class="kwd-flow">if</span> <span class="var">x</span> <span class="op">==</span> <span class="num">5</span>:</div>
+                                <div class="line"><span class="tab"></span><span class="func">print</span>(<span class="str">"Да!"</span>)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Bool Card -->
+                <div class="card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">
+                        <span style="font-size: 2.2vmin; color:#999">Тип данных</span>
+                        <span class="card-symbol" style="color: var(--accent-green); font-size: 5vmin;">True<br>False</span>
+                    </div>
+                    <div class="card-face card-back">
+                        <div style="font-size: 3vmin; font-weight: bold; color: var(--accent-green);">BOOLEAN<br>(Логический)</div>
+                        <div class="code-window" style="margin:0; width: 90%; margin-top: 2vh;">
+                            <div class="code-body" style="font-size: 2vmin; padding: 1.5vh;">
+                                <div class="line"><span class="var">flag</span> <span class="op">=</span> <span class="kwd-def">True</span></div>
+                                <div class="line"><span class="kwd-flow">if</span> <span class="var">flag</span>:</div>
+                                <div class="line"><span class="tab"></span><span class="func">print</span>(<span class="str">"Истина"</span>)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Theory Dashboard -->
+        <section class="slide">
+            <div class="dashboard">
+                <div class="dash-sidebar">
+                    <button class="dash-btn active" onclick="tab(0)">🔹 if / else</button>
+                    <button class="dash-btn" onclick="tab(1)">🔹 for loop</button>
+                    <button class="dash-btn" onclick="tab(2)">🔹 while loop</button>
+                    <button class="dash-btn" onclick="tab(3)">🔸 break</button>
+                    <button class="dash-btn" onclick="tab(4)">🔸 continue</button>
+                </div>
+                
+                <div class="dash-content">
+                    <!-- IF ELSE -->
+                    <div class="topic active">
+                        <h3 style="color: var(--keyword); font-size: 4vmin; margin:0;">Условный оператор</h3>
+                        <p style="font-size: 2.5vmin; margin-bottom: 2vh;">Проверка четности числа.</p>
+                        <div class="code-window">
+                            <div class="code-header"><div class="window-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div><span class="filename">check_even.py</span></div>
+                            <div class="code-body">
+                                <div class="line"><span class="var">number</span> <span class="op">=</span> <span class="num">10</span></div>
+                                <div class="line"><span class="kwd-flow">if</span> <span class="var">number</span> <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span>:</div>
+                                <div class="line"><span class="tab"></span><span class="func">print</span>(<span class="str">"Число четное"</span>)</div>
+                                <div class="line"><span class="kwd-flow">else</span>:</div>
+                                <div class="line"><span class="tab"></span><span class="func">print</span>(<span class="str">"Число нечетное"</span>)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FOR -->
+                    <div class="topic">
+                        <h3 style="color: var(--keyword); font-size: 4vmin; margin:0;">Цикл For</h3>
+                        <p style="font-size: 2.5vmin; margin-bottom: 2vh;">Сумма чисел от 1 до 5.</p>
+                        <div class="code-window">
+                            <div class="code-header"><div class="window-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div><span class="filename">sum.py</span></div>
+                            <div class="code-body">
+                                <div class="line"><span class="var">s</span> <span class="op">=</span> <span class="num">0</span></div>
+                                <div class="line"><span class="kwd-flow">for</span> <span class="var">i</span> <span class="kwd-flow">in</span> <span class="func">range</span>(<span class="num">1</span>, <span class="num">6</span>):</div>
+                                <div class="line"><span class="tab"></span><span class="var">s</span> <span class="op">=</span> <span class="var">s</span> <span class="op">+</span> <span class="var">i</span></div>
+                                <div class="line"><span class="tab"></span><span class="func">print</span>(<span class="str">"Прибавляю"</span>, <span class="var">i</span>)</div>
+                                <div class="line"><span class="func">print</span>(<span class="str">"Сумма:"</span>, <span class="var">s</span>) <span class="com"># Ответ: 15</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WHILE -->
+                    <div class="topic">
+                        <h3 style="color: var(--keyword); font-size: 4vmin; margin:0;">Цикл While</h3>
+                        <p style="font-size: 2.5vmin; margin-bottom: 2vh;">Степени двойки (пока меньше 100).</p>
+                        <div class="code-window">
+                            <div class="code-header"><div class="window-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div><span class="filename">powers.py</span></div>
+                            <div class="code-body">
+                                <div class="line"><span class="var">x</span> <span class="op">=</span> <span class="num">1</span></div>
+                                <div class="line"><span class="kwd-flow">while</span> <span class="var">x</span> <span class="op"><</span> <span class="num">100</span>:</div>
+                                <div class="line"><span class="tab"></span><span class="func">print</span>(<span class="str">"Число:"</span>, <span class="var">x</span>)</div>
+                                <div class="line"><span class="tab"></span><span class="var">x</span> <span class="op">=</span> <span class="var">x</span> <span class="op">*</span> <span class="num">2</span></div>
+                                <div class="line"><span class="func">print</span>(<span class="str">"Готово!"</span>)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BREAK -->
+                    <div class="topic">
+                        <h3 style="color: var(--accent-purple); font-size: 4vmin; margin:0;">Break</h3>
+                        <p style="font-size: 2.5vmin; margin-bottom: 2vh;">Поиск числа 7 в диапазоне.</p>
+                        <div class="code-window">
+                            <div class="code-header"><div class="window-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div><span class="filename">search.py</span></div>
+                            <div class="code-body">
+                                <div class="line"><span class="kwd-flow">for</span> <span class="var">i</span> <span class="kwd-flow">in</span> <span class="func">range</span>(<span class="num">1</span>, <span class="num">100</span>):</div>
+                                <div class="line"><span class="tab"></span><span class="func">print</span>(<span class="var">i</span>)</div>
+                                <div class="line"><span class="tab"></span><span class="kwd-flow">if</span> <span class="var">i</span> <span class="op">==</span> <span class="num">7</span>:</div>
+                                <div class="line"><span class="tab"></span><span class="tab"></span><span class="func">print</span>(<span class="str">"Нашел!"</span>)</div>
+                                <div class="line"><span class="tab"></span><span class="tab"></span><span class="kwd-flow">break</span> <span class="com"># Стоп</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                     <!-- CONTINUE -->
+                     <div class="topic">
+                        <h3 style="color: var(--accent-yellow); font-size: 4vmin; margin:0;">Continue</h3>
+                        <p style="font-size: 2.5vmin; margin-bottom: 2vh;">Вывод только нечетных чисел.</p>
+                        <div class="code-window">
+                            <div class="code-header"><div class="window-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div><span class="filename">odds.py</span></div>
+                            <div class="code-body">
+                                <div class="line"><span class="kwd-flow">for</span> <span class="var">x</span> <span class="kwd-flow">in</span> <span class="func">range</span>(<span class="num">10</span>):</div>
+                                <div class="line"><span class="tab"></span><span class="kwd-flow">if</span> <span class="var">x</span> <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span>:</div>
+                                <div class="line"><span class="tab"></span><span class="tab"></span><span class="kwd-flow">continue</span> <span class="com"># Пропуск четных</span></div>
+                                <div class="line"><span class="tab"></span><span class="func">print</span>(<span class="str">"Нечетное:"</span>, <span class="var">x</span>)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Practice Task -->
+        <section class="slide">
+            <h2 style="margin-bottom: 2vh;">Практика 👨‍💻</h2>
+            <div class="practice-container">
+                <p style="font-size: 3vmin; color: var(--text-main); margin-bottom: 3vh;">
+                    1. Переберите числа от 0 до 20.<br>
+                    2. Выведите на экран <strong>только четные</strong>.
+                </p>
+                
+                <div id="practice-timer" onclick="startP()" style="font-size: 9vmin; font-family: monospace; color: var(--accent-orange); cursor: pointer; text-shadow: 0 0 20px rgba(206, 145, 120, 0.4);">10:00</div>
+                <div style="font-size: 2vmin; opacity: 0.5; margin-bottom: 3vh;">(Кликни таймер для старта)</div>
+
+                <button class="btn-ui" onclick="document.querySelector('.hint-container').classList.toggle('revealed')">💡 ПОКАЗАТЬ РЕШЕНИЕ</button>
+                
+                <div class="code-window hint-container" style="width: 70%; margin: 2vh auto;">
+                    <div class="code-header"><span class="filename">solution.py</span></div>
+                    <div class="code-body">
+                        <div class="line"><span class="kwd-flow">for</span> <span class="var">num</span> <span class="kwd-flow">in</span> <span class="func">range</span>(<span class="num">21</span>):</div>
+                        <div class="line"><span class="tab"></span><span class="kwd-flow">if</span> <span class="var">num</span> <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span>:</div>
+                        <div class="line"><span class="tab"></span><span class="tab"></span><span class="func">print</span>(<span class="var">num</span>)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Homework Levels (SELF STUDY) -->
+        <section class="slide">
+            <h2>Домашнее задание 🏠</h2>
+            <div class="hw-container">
+                <!-- Level 1 -->
+                <div class="hw-level hw-lvl-1">
+                    <div class="hw-icon">🐣</div>
+                    <div class="hw-title">Junior</div>
+                    <div class="hw-desc">
+                        <p>Напиши программу, которая выводит твое имя 10 раз, используя цикл <code>for</code>.</p>
+                    </div>
+                </div>
+                <!-- Level 2 -->
+                <div class="hw-level hw-lvl-2">
+                    <div class="hw-icon">👨‍💻</div>
+                    <div class="hw-title">Middle</div>
+                    <div class="hw-desc">
+                        <p>Напиши программу, которая считает сумму всех чисел от 1 до 100.</p>
+                    </div>
+                </div>
+                <!-- Level 3 -->
+                <div class="hw-level hw-lvl-3">
+                    <div class="hw-icon">🧙‍♂️</div>
+                    <div class="hw-title">Senior</div>
+                    <div class="hw-desc">
+                        <p>Напиши игру "Угадай число". Компьютер загадывает, а ты гадаешь (с подсказками "больше/меньше").</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Debug Challenge -->
+        <section class="slide">
+            <h2 style="color: var(--accent-red);">🐞 Debug Challenge</h2>
+            <p style="font-size: 3vmin; margin-bottom: 3vh;">Найди строку, из-за которой <b>цикл бесконечный</b>:</p>
+            
+            <div class="code-window" style="width: 80%;">
+                <div class="code-header"><div class="window-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div><span class="filename">bug.py</span></div>
+                <div class="code-body">
+                    <div class="line debug-line" onclick="check(this, false)"><span class="var">x</span> <span class="op">=</span> <span class="num">0</span></div>
+                    <div class="line debug-line" onclick="check(this, false)"><span class="kwd-flow">while</span> <span class="var">x</span> <span class="op"><</span> <span class="num">5</span>:</div>
+                    <div class="line debug-line" onclick="check(this, false)"><span class="tab"></span><span class="func">print</span>(<span class="str">"Hello"</span>)</div>
+                    <!-- Ошибка здесь: x уменьшается, поэтому всегда меньше 5 -->
+                    <div class="line debug-line" onclick="check(this, true)"><span class="tab"></span><span class="var">x</span> <span class="op">=</span> <span class="var">x</span> <span class="op">-</span> <span class="num">1</span> <span class="com"></span></div>
+                </div>
+            </div>
+            <div id="debug-msg" style="margin-top: 3vh; font-size: 3vmin; font-weight: bold; color: var(--accent-green);"></div>
+        </section>
+
+        <!-- 7. Reflection -->
+        <section class="slide">
+            <h2>Рефлексия</h2>
+            <div class="reflect-grid">
+                <button class="r-btn" style="background: var(--accent-green); box-shadow: 0 0 15px rgba(78, 201, 176, 0.4);" onclick="confetti(this)">🐍<br>Python PRO</button>
+                <button class="r-btn" style="background: var(--accent-yellow); box-shadow: 0 0 15px rgba(220, 220, 170, 0.4);" onclick="confetti(this)">💡<br>Понял, но<br>надо учить</button>
+                <button class="r-btn" style="background: var(--accent-red); box-shadow: 0 0 15px rgba(244, 71, 71, 0.4);" onclick="confetti(this)">❓<br>Сложно...</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let cur = 0;
+        const slides = document.querySelectorAll('.slide');
+        const prog = document.getElementById('progress');
+
+        // Navigation
+        function nav(d) {
+            cur += d;
+            if(cur < 0) cur = 0;
+            if(cur >= slides.length) cur = slides.length-1;
+            
+            slides.forEach((s, i) => {
+                s.style.opacity = i === cur ? '1' : '0';
+                s.style.pointerEvents = i === cur ? 'auto' : 'none';
+                s.style.transform = i === cur ? 'scale(1)' : 'scale(0.95)';
+            });
+            prog.style.width = `${(cur / (slides.length-1)) * 100}%`;
+        }
+
+        // Tabs in Dashboard
+        function tab(idx) {
+            document.querySelectorAll('.dash-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+            document.querySelectorAll('.topic').forEach((t, i) => {
+                t.style.display = 'none';
+                t.classList.remove('active');
+                if(i===idx) { 
+                    t.style.display='flex'; 
+                    setTimeout(() => t.classList.add('active'), 10); 
+                }
+            });
+        }
+
+        // Debug Check
+        function check(el, correct) {
+            const msg = document.getElementById('debug-msg');
+            if(correct) {
+                el.classList.add('correct');
+                el.innerHTML = `<span class="tab"></span><span class="var">x</span> <span class="op">=</span> <span class="var">x</span> <span class="op">+</span> <span class="num">1</span> <span class="com"># ИСПРАВЛЕНО!</span>`;
+                msg.innerText = "ВЕРНО! Теперь x растет и цикл завершится.";
+                confetti(el);
+            } else {
+                el.classList.add('wrong');
+                setTimeout(() => el.classList.remove('wrong'), 500);
+            }
+        }
+
+        // FX
+        function confetti(el) {
+            const rect = el.getBoundingClientRect();
+            const colors = ['#007acc', '#4ec9b0', '#dcdcaa', '#ce9178'];
+            for(let i=0; i<30; i++) {
+                const p = document.createElement('div');
+                p.style.position = 'fixed';
+                p.style.width = '8px'; p.style.height = '8px';
+                p.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+                p.style.left = (rect.left + rect.width/2) + 'px';
+                p.style.top = (rect.top + rect.height/2) + 'px';
+                p.style.borderRadius = '50%';
+                p.style.transition = 'all 0.8s ease-out';
+                p.style.pointerEvents = 'none';
+                p.style.zIndex = '9999';
+                document.body.appendChild(p);
+                
+                setTimeout(() => {
+                    const angle = Math.random() * Math.PI * 2;
+                    const velocity = 100 + Math.random() * 150;
+                    p.style.transform = `translate(${Math.cos(angle)*velocity}px, ${Math.sin(angle)*velocity}px) scale(0)`;
+                    p.style.opacity = 0;
+                }, 10);
+                setTimeout(() => p.remove(), 800);
+            }
+        }
+
+        // Timers
+        let tMain = 2400, intMain;
+        function toggleTimer() {
+            if(intMain) { 
+                clearInterval(intMain); intMain = null; 
+                document.getElementById('lesson-timer').style.opacity = 0.5; 
+            } else {
+                document.getElementById('lesson-timer').style.opacity = 1;
+                intMain = setInterval(() => {
+                    if(tMain > 0) tMain--;
+                    let m = Math.floor(tMain/60), s = tMain%60;
+                    document.getElementById('lesson-timer').innerText = `${m}:${s<10?'0':''}${s}`;
+                }, 1000);
+            }
+        }
+        
+        let tPrac = 600, intPrac;
+        function startP() {
+            if(intPrac) return;
+            document.getElementById('practice-timer').style.color = 'white';
+            intPrac = setInterval(() => {
+                if(tPrac > 0) tPrac--;
+                let m = Math.floor(tPrac/60), s = tPrac%60;
+                document.getElementById('practice-timer').innerText = `${m}:${s<10?'0':''}${s}`;
+            }, 1000);
+        }
+
+        // Init
+        toggleTimer();
+        nav(0);
+    </script>
+</body>
+</html>
